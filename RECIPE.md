@@ -1,0 +1,84 @@
+# Comments
+
+Comment on terminal text and send the comments back to the agent as one message. The person holds Shift, drags over text and types in a small box that opens by the pointer. A Comments button beside Files and Changes counts what is waiting, and opens a panel to review, edit, jump back to each passage and send.
+
+![Comments](preview.png)
+
+## What you see
+
+- **Comments button**, beside the tab bar: 28px high, 14px speech-bubble icon, 12.5px label, 7px corners, matching Files and Changes. It reads "Comments", "1 comment" or "N comments" for the focused terminal, and has the `selected` background while the panel is open.
+- **Comment box**, a 380px popup 14px below the pointer: a text area (2 to 6 lines, placeholder "Add a comment"), the hint "Enter saves, Esc cancels" and a Save button. It doesn't repeat the selected text.
+- **Comments panel**, 368px, resizable from 280 to 900px. Each comment is a card: the quote in muted text with `> ` before each line, then the comment in medium weight, both in the terminal font at 0.88 of its size. A round 20px × sits at the top right. The selected card has the `selected` background.
+- At the bottom, a 56px row with "Send to Claude Code" (the terminal's program name). The row is hidden while the list is empty.
+- Empty list: "No comments yet. Hold Shift and drag over terminal text to add one."
+- Herdr theme tokens throughout. The quote color is darkened or lightened if the theme's `muted` has less than 4.5:1 contrast.
+
+## How it behaves
+
+- Releasing a drag opens the box only if Shift was held and the drag made a new selection. `mod.open:comments` (⇧⌘M) opens it for an existing selection. With nothing selected it shows "Select some text first".
+- In the box, Enter saves, Shift+Enter adds a line and Esc cancels. Saving doesn't open the panel.
+- Comments belong to a terminal. The panel and the count follow the focused one. Comments of terminals that have ended are dropped.
+- Clicking a quote scrolls to the passage and highlights it. Clicking a comment does that and edits it in place: Enter or leaving the field saves, Esc restores. If the text is gone, a notice says so.
+- × deletes. "Comment deleted  Undo" stays until the next action.
+- Send joins the comments, each as its quoted passage and then the comment, with a blank line between, and delivers one message. The list empties at once. A failed send puts the comments back and shows the reason above the button.
+- With unsent text in the agent's prompt, Herdr holds the message. The comments stay in the list and after 4 seconds the panel says what it is waiting for.
+- If the agent is waiting on a question, nothing is sent: "Claude Code is waiting for your answer. Reply to it first, then send again."
+- Opening Comments closes Files or Changes, and the other way round. Each space remembers whether Comments was open.
+- Agent status changes nothing else in how the mod looks.
+
+## Built from
+
+A mod share folder: `mods/comments/`, `keys.json`, this recipe and `preview.png`. No layout file.
+
+### Add to your layout
+
+1. Tell the person the mod runs `hc send`, reads the text of the terminal they comment on, and makes no network requests.
+2. Copy `mods/comments/` to `mods/comments/` in Herdr's home. If another mod has that name, rename this one, along with `mod: "comments"`, `mods/comments/` in `main.js` and the action in `keys.json`.
+3. Look at the layout in use. If it is one of Herdr's own, clone it with `layout.clone` and edit the clone. Otherwise edit it in place. Leave every other node and property alone.
+4. Find the tab bar, the block whose mod is `sheet-tabs` or `tabs`. Put it in a row with this block after it. The row takes over the tab bar's `size` and gets `"resizable": false`. The tab bar keeps its other properties.
+
+   ```json
+   { "id": "comments-toggle", "type": "block", "content": { "mod": "comments", "props": { "role": "toggle" } }, "size": { "px": 113 }, "window_drag": true }
+   ```
+
+   On Linux and Windows the tab bar draws the window buttons at its right end, so put this block before it instead.
+5. Add this column right after the node with the id `panel`, which holds Files and Changes:
+
+   ```json
+   { "id": "comments-panel", "type": "column", "size": { "px": 368 }, "min": 280, "max": 900, "hidden": true, "padding": [1, 0], "children": [{ "id": "comments", "type": "block", "content": { "mod": "comments" } }] }
+   ```
+
+6. Merge `keys.json` into the person's keys. On Linux and Windows use `ctrl-shift-m`. Ask before replacing a key they already use.
+7. Run `herdr-app check` on the mod, then `herdr-app status` and confirm that `errors` is empty.
+
+To remove it, take out those two nodes, the key and `mods/comments/`.
+
+### Modules
+
+- `main.js`: one view with three roles. `props().overlay` set is the box, `role: "toggle"` is the button, otherwise it is the panel. The button is always on screen, so it also watches `on_window_mouse_move` and `on_window_mouse_up` for the drag, resizes its own block to fit the label, and keeps the two panels from being open together.
+- `text.js`: pure functions that turn selected cells into a quote (joining wrapped lines), find a quote on screen again, and build the message.
+- `jump.js`: finds a passage in the scrollback, or pages up through Claude Code's full-screen view until it appears, then selects it.
+- `panels.js`: finds layout nodes and stores which spaces had the panel open.
+- `herdr` functions: `focused`, `terminals`, `terminalRows`, `panes`, `spaces`, `layout`, `shared`, `setShared`, `settings`, `theme`, `props`, `openOverlay`, `closeOverlay`, `notify`, `exec`, `run`, `checking`. Commands: `terminal.select`, `terminal.clear_selection`, `terminal.send_key`, `layout.show`, `layout.hide`, `layout.resize`.
+- Program: `hc send`, with a 120-second limit.
+- Art: `comments.svg`, plus Herdr's own `mods/pane/close.svg`.
+
+## Watch out
+
+- Claude Code's full-screen mode takes plain drags for itself. Only Shift+drag makes a Herdr selection there.
+- Keep the panel out of the `panel-body` stack. Herdr's tab bar only knows Files and Changes, and closes anything else there when the space changes.
+- The button block must stay visible. Without it, Shift+drag opens nothing.
+- `hc send` waits for three seconds without input from the person, and up to a minute if it thinks a prompt is half typed. When Claude Code's cursor is at the start of an empty prompt, the mod presses Ctrl+U first, which ends that wait. It never does this with text in the prompt.
+- Use `exec("hc", ...)`, not `hc()`: the latter stops after 30 seconds, sooner than a held message can arrive.
+- Jumping stops after 10 seconds of paging.
+- The button and `comments-panel` ids are fixed in `main.js`.
+
+## Done when
+
+- `herdr-app check` passes and `herdr-app status` shows no errors.
+- The layout has the same sidebar, tabs and panels as before, plus the button and the hidden panel.
+- Shift+drag opens the box on release. A plain drag doesn't.
+- Saving a comment changes the button to "1 comment".
+- Clicking a quote that has scrolled away in a Claude Code session brings it back, highlighted.
+- Sending two comments gives the agent one message with both, and the list empties.
+- Opening Files closes Comments, and opening Comments closes Files.
