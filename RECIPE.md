@@ -1,6 +1,6 @@
 # Comments
 
-Mark up an agent's answer while reading it, and send the comments when finished. The person holds Shift, drags over text and types in a small box that opens by the pointer. Nothing is sent yet. A Comments button beside Files and Changes counts what is waiting and opens a panel, where they can jump back to each passage, edit or delete comments, and send the rest as one message.
+Read first. Comment inline. Send once. Leave comments right where they belong as you read your agent's answer. Hold Shift and drag over any text to comment on it, click a comment to jump back to its text, and send them all in one message when you're ready.
 
 ![Comments](preview.png)
 
