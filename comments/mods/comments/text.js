@@ -1,5 +1,6 @@
 const SHORT = 24;
 const BEFORE = 40;
+const IGNORED = /[\s⏺●✻]/gu;
 const LIST_START = /^(?:[-*+•●○◦▪‣▸►❯>$#%]\s|\d+[.)]\s|[A-Za-z][.)]\s|[─-╿▀-▟⏺⎿✻✽*·]|[-*+•]$)/u;
 
 function cellsOf(row) {
@@ -93,6 +94,8 @@ export function quoteOf(rows, cols, selection) {
   return { quote: out.join("\n"), before: beforeOf(rows, a) };
 }
 
+const plain = text => text.replace(IGNORED, "");
+
 function stream(rows, until) {
   let chars = "";
   const pos = [];
@@ -102,7 +105,7 @@ function stream(rows, until) {
       if (c.text === "") continue;
       if (until && r === until.row && c.col >= until.col) break;
       for (const ch of c.text) {
-        if (/\s/.test(ch)) continue;
+        if (!plain(ch)) continue;
         chars += ch;
         for (let k = 0; k < ch.length; k++) pos.push({ row: r, col: c.col, end: c.end });
       }
@@ -116,14 +119,14 @@ function beforeOf(rows, at) {
 }
 
 export function locate(rows, comment) {
-  const quote = comment.quote.replace(/\s+/g, "");
+  const quote = plain(comment.quote), before = plain(comment.before ?? "");
   if (!quote) return null;
   const { chars, pos } = stream(rows);
-  const short = quote.length < SHORT && comment.before;
-  const needle = short ? comment.before + quote : quote;
+  const short = quote.length < SHORT && before;
+  const needle = short ? before + quote : quote;
   const idx = chars.lastIndexOf(needle);
   if (idx < 0) return null;
-  const first = short ? idx + comment.before.length : idx;
+  const first = short ? idx + before.length : idx;
   const last = first + quote.length - 1;
   const p = pos[first], q = pos[last];
   return { at: { row: p.row, col: p.col }, to: { row: q.row, col: q.end } };

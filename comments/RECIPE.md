@@ -15,7 +15,7 @@ Read first. Comment inline. Send once. Leave comments right where they belong as
 
 ## How it behaves
 
-- Releasing a drag opens the box only if Shift was held and the drag made a new selection. `mod.open:comments` (⇧⌘M) opens it for an existing selection. With nothing selected it shows "Select some text first".
+- Releasing a drag opens the box only if Shift was held and the drag made a new selection. `mod.open:comments` (⇧⌘M) opens it for an existing selection. If Herdr has none and a full-screen program is showing, it looks for the clipboard's text on screen, highlights it while the box is open and comments on that. If the text appears more than once, it takes the last one. With nothing found it shows "Select some text first".
 - In the box, Enter saves, Shift+Enter adds a line and Esc cancels. Saving doesn't open the panel.
 - Comments belong to a terminal. The panel and the count follow the focused one. Comments of terminals that have ended are dropped.
 - Clicking a quote scrolls to the passage and highlights it. Clicking a comment does that and edits it in place: Enter or leaving the field saves, Esc restores. If the text is gone, a notice says so.
@@ -32,7 +32,7 @@ A mod share folder: `mods/comments/`, `keys.json`, this recipe and `preview.png`
 
 ### Add to your layout
 
-1. Tell the person the mod runs `hc send`, reads the text of the terminal they comment on, and makes no network requests.
+1. Tell the person the mod runs `hc send`, reads the text of the terminal they comment on, reads the clipboard when ⇧⌘M is pressed in a full-screen program with no Herdr selection, and makes no network requests.
 2. Copy `mods/comments/` to `mods/comments/` in Herdr's home. If another mod has that name, rename this one, along with `mod: "comments"`, `mods/comments/` in `main.js` and the action in `keys.json`.
 3. Look at the layout in use. If it is one of Herdr's own, clone it with `layout.clone` and edit the clone. Otherwise edit it in place. Leave every other node and property alone.
 4. Find the tab bar, the block whose mod is `sheet-tabs` or `tabs`. Put it in a row with this block after it. The row takes over the tab bar's `size` and gets `"resizable": false`. The tab bar keeps its other properties.
@@ -59,13 +59,13 @@ To remove it, take out those two nodes, the key and `mods/comments/`.
 - `text.js`: pure functions that turn selected cells into a quote (joining wrapped lines), find a quote on screen again, and build the message.
 - `jump.js`: finds a passage in the scrollback, or pages up through Claude Code's full-screen view until it appears, then selects it.
 - `panels.js`: finds layout nodes and stores which spaces had the panel open.
-- `herdr` functions: `focused`, `terminals`, `terminalRows`, `panes`, `spaces`, `layout`, `shared`, `setShared`, `settings`, `theme`, `props`, `openOverlay`, `closeOverlay`, `notify`, `exec`, `run`, `checking`. Commands: `terminal.select`, `terminal.clear_selection`, `terminal.send_key`, `layout.show`, `layout.hide`, `layout.resize`.
+- `herdr` functions: `focused`, `terminals`, `terminalRows`, `panes`, `spaces`, `layout`, `shared`, `setShared`, `settings`, `theme`, `props`, `openOverlay`, `closeOverlay`, `notify`, `exec`, `run`, `checking`. `cx.read_from_clipboard()` from `gpui-kit`. Commands: `terminal.select`, `terminal.clear_selection`, `terminal.send_key`, `layout.show`, `layout.hide`, `layout.resize`.
 - Program: `hc send`, with a 120-second limit.
 - Art: `comments.svg`, plus Herdr's own `mods/pane/close.svg`.
 
 ## Watch out
 
-- Claude Code's full-screen mode takes plain drags for itself. Only Shift+drag makes a Herdr selection there.
+- Claude Code's full-screen mode takes plain drags for itself. Only Shift+drag makes a Herdr selection there. A plain drag is copied to the clipboard without Claude Code's margin markers (`⏺`, `●`, `✻`), so `locate` ignores them.
 - Keep the panel out of the `panel-body` stack. Herdr's tab bar only knows Files and Changes, and closes anything else there when the space changes.
 - The button block must stay visible. Without it, Shift+drag opens nothing.
 - `hc send` waits for three seconds without input from the person, and up to a minute if it thinks a prompt is half typed. When Claude Code's cursor is at the start of an empty prompt, the mod presses Ctrl+U first, which ends that wait. It never does this with text in the prompt.
@@ -78,6 +78,7 @@ To remove it, take out those two nodes, the key and `mods/comments/`.
 - `herdr-app check` passes and `herdr-app status` shows no errors.
 - The layout has the same sidebar, tabs and panels as before, plus the button and the hidden panel.
 - Shift+drag opens the box on release. A plain drag doesn't.
+- In Claude Code, a plain drag and then ⇧⌘M opens the box with the same text highlighted.
 - Saving a comment changes the button to "1 comment".
 - Clicking a quote that has scrolled away in a Claude Code session brings it back, highlighted.
 - Sending two comments gives the agent one message with both, and the list empties.

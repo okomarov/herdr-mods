@@ -7,7 +7,7 @@ const SETTLE_MS = 40;
 const CHANGE_MS = 200;
 const STEP_MS = 10;
 
-function readSome(terminal) {
+export function readSome(terminal) {
   const first = terminalRows(terminal, 0, CHUNK);
   if (!first) return null;
   const rows = first.rows.slice();

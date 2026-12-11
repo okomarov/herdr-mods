@@ -1,8 +1,8 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, Textarea, TextareaState } from "gpui-base";
 import { checking, closeOverlay, exec, focused, layout, notify, openOverlay, panes, props, run, setShared, settings, shared, spaces, terminals, terminalRows, theme } from "herdr";
-import { afterEnter, atPromptStart, message, quoteOf } from "./text.js";
-import { jump } from "./jump.js";
+import { afterEnter, atPromptStart, locate, message, quoteOf } from "./text.js";
+import { jump, readSome } from "./jump.js";
 import { findNode, savedOpen, saveOpen } from "./panels.js";
 
 const KEY = "comments";
@@ -85,6 +85,19 @@ function readSelection() {
   return quote ? { terminal, quote, before } : null;
 }
 
+function readCopied(cx) {
+  const terminal = focused()?.terminal;
+  const pane = panes().find(p => p.terminal === terminal);
+  if (!terminal || !pane || pane.scroll) return null;
+  const copied = cx.read_from_clipboard();
+  const rows = copied && readSome(terminal);
+  const hit = rows && locate(rows, { quote: copied });
+  if (!hit) return null;
+  const { quote, before } = quoteOf(rows, undefined, { start: hit.at, end: hit.to });
+  run("terminal.select", { terminal, at: hit.at, to: hit.to });
+  return { terminal, quote, before, marked: true };
+}
+
 function shownTerminal(previous) {
   const live = terminals().map(t => t.address);
   const f = focused();
@@ -119,7 +132,7 @@ export default class Comments extends View {
   init(_props, cx) {
     const p = props() ?? {};
     this.mode = p.overlay ? "box" : p.role === "toggle" ? "toggle" : "panel";
-    if (this.mode === "box") return this.initBox();
+    if (this.mode === "box") return this.initBox(cx);
     if (this.mode === "panel") {
       this.term = null;
       this.edit = null;
@@ -212,6 +225,7 @@ export default class Comments extends View {
   }
 
   async close() {
+    if (this.target?.marked) run("terminal.clear_selection", { terminal: this.target.terminal });
     this.input?.release();
     this.input = null;
     this.edit?.state.release();
@@ -245,12 +259,12 @@ export default class Comments extends View {
     state.on("blur", (_e, cx) => { this.focus = false; onBlur?.(); cx.notify(); });
   }
 
-  initBox() {
-    const read = readSelection();
+  initBox(cx) {
+    const read = readSelection() ?? readCopied(cx);
     if (!read) {
       this.dead = true;
       closeOverlay(props().overlay);
-      notify({ title: "Select some text first", body: "In Claude Code, hold Shift while you drag.", level: "info" });
+      notify({ title: "Select some text first", body: "If you already have, hold Shift while you drag.", level: "info" });
       return;
     }
     this.target = read;

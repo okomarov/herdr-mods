@@ -20,12 +20,13 @@ Or follow [the steps](RECIPE.md#add-to-your-layout) yourself.
 
 ## Use
 
-- **Shift+drag** over text to comment on it. A plain drag still copies. ⇧⌘M comments on text you've already selected.
+- **Shift+drag** over text to comment on it. A plain drag still copies. ⇧⌘M comments on text you've already selected, including a plain drag in Claude Code.
 - **Comments**, next to Files and Changes, opens your list. Click the quoted text to jump to it, or your own words to jump and edit.
 
 ## Good to know
 
 - It runs `hc send` to deliver your comments and makes no network requests of its own.
+- Claude Code copies what you drag over, so ⇧⌘M reads your clipboard there to find the text on screen. It does this only when you press the shortcut.
 - Unsent comments are kept as plain text in Herdr's `shared.json`.
 - If you use one of Herdr's own layouts, installing makes a copy of it, and that copy won't get Herdr's layout updates.
 - Tested on macOS with Herdr 0.1.21 and Claude Code.
