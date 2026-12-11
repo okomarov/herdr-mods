@@ -1,6 +1,6 @@
 # Comments
 
-Comment on terminal text and send the comments back to the agent as one message. The person holds Shift, drags over text and types in a small box that opens by the pointer. A Comments button beside Files and Changes counts what is waiting, and opens a panel to review, edit, jump back to each passage and send.
+Mark up an agent's answer while reading it, and send the comments when finished. The person holds Shift, drags over text and types in a small box that opens by the pointer. Nothing is sent yet. A Comments button beside Files and Changes counts what is waiting and opens a panel, where they can jump back to each passage, edit or delete comments, and send the rest as one message.
 
 ![Comments](preview.png)
 

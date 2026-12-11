@@ -1,8 +1,14 @@
-# Comments for Herdr
+# Comments for [Herdr](https://herdr.dev)
 
-Comment on your coding agent's output in [Herdr](https://herdr.dev), then send all your comments back in one message.
+## Read first. Comment inline. Send once.
 
-![Selecting text, adding three comments and sending them to Claude Code](demo.gif)
+Leave comments right where they belong as you read your agent's answer. No jumping back and forth, no notes in another app, no interrupting mid-answer. Review, refine, and send all your feedback together when you're ready.
+
+![Commenting on a long plan, deleting a comment that a later section answers, and sending the rest](demo.gif)
+
+- **Comment in context.** Select any text and leave a comment right there.
+- **Keep reading.** Your comments stay anchored to the text, so you never lose your place. Click one to jump back to its text.
+- **Send when ready.** Edit or remove comments as you go, then submit them all in one message, each tied to the text it refers to.
 
 ## Install
 
@@ -15,8 +21,7 @@ Or follow [the steps](RECIPE.md#add-to-your-layout) yourself.
 ## Use
 
 - **Shift+drag** over text to comment on it. A plain drag still copies. ⇧⌘M comments on text you've already selected.
-- **Comments**, next to Files and Changes, opens the list. Click a quote to jump back to it, or a comment to edit it.
-- **Send** delivers them all as one message.
+- **Comments**, next to Files and Changes, opens your list. Click the quoted text to jump to it, or your own words to jump and edit.
 
 ## Good to know
 
