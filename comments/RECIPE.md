@@ -2,7 +2,7 @@
 
 Read first. Comment inline. Send once. Leave comments right where they belong as you read your agent's answer. Hold Shift and drag over any text to comment on it, click a comment to jump back to its text, and send them all in one message when you're ready.
 
-![Comments](preview.png)
+![Cover, drawn to match the app: the comment box open under highlighted text](preview.png)
 
 ## What you see
 
