@@ -7,16 +7,20 @@ Read first. Comment inline. Send once. Leave comments right where they belong as
 ## What you see
 
 - **Comments button**, beside the tab bar: 28px high, 14px speech-bubble icon, 12.5px label, 7px corners, matching Files and Changes. It reads "Comments", "1 comment" or "N comments" for the focused terminal, and has the `selected` background while the panel is open.
-- **Comment box**, a 380px popup 14px below the pointer: a text area (2 to 6 lines, placeholder "Add a comment"), the hint "Enter saves, Esc cancels" and a Save button. It doesn't repeat the selected text.
+- **Comment box**, a 380px window with no handle and no close button: a text area (2 to 6 lines, placeholder "Add a comment"), the hint "Enter saves, ⌘Enter sends" ("Ctrl+Enter" off macOS) and two buttons, Send now (outlined) and Save (dark, rightmost). It doesn't repeat the selected text.
 - **Comments panel**, 368px, resizable from 280 to 900px. Each comment is a card: the quote in muted text with `> ` before each line, then the comment in medium weight, both in the terminal font at 0.88 of its size. A round 20px × sits at the top right. The selected card has the `selected` background.
-- At the bottom, a 56px row with "Send to Claude Code" (the terminal's program name). The row is hidden while the list is empty.
-- Empty list: "No comments yet. Hold Shift and drag over terminal text to add one."
-- Herdr theme tokens throughout. The quote color is darkened or lightened if the theme's `muted` has less than 4.5:1 contrast.
+- Under the list, a field for typing a comment (2 to 6 lines, placeholder "Add a comment") with the hint "Enter adds it to the list". It is always shown.
+- Below it, a 56px row with "Send all to Claude Code" (the terminal's program name). The button is always there. While the list is empty it is inactive, its fill and label mixed 40% into the panel background, so nothing moves when the first comment arrives.
+- Empty list: "No comments yet. Hold Shift and drag over terminal text, or type one below."
+- Herdr theme tokens throughout: quotes and hints in `muted`, buttons in `solid` (Save, Send all) or outlined in `border` (Send now), 30px high. Buttons, text fields and cards have 8px corners.
 
 ## How it behaves
 
-- Releasing a drag opens the box only if Shift was held and the drag made a new selection. `mod.open:comments` (⇧⌘M) opens it for an existing selection. If Herdr has none and a full-screen program is showing, it looks for the clipboard's text on screen, highlights it while the box is open and comments on that. If the text appears more than once, it takes the last one. With nothing found it shows "Select some text first". When a pane without a terminal has the focus, such as the file editor a clicked link opens, both look in the terminals of the same tab.
+- Releasing a drag opens the box only if Shift was held and the drag made a new selection. `mod.open:comments` (⇧⌘M) opens it for an existing selection. If Herdr has none and a full-screen program is showing, it looks for the clipboard's text on screen, highlights it and comments on that. The highlight stays after the box closes. If the text appears more than once, it takes the last one. With nothing found it shows "Select some text first". When a pane without a terminal has the focus, such as the file editor a clicked link opens, both look in the terminals of the same tab.
+- The box opens just below the last drag, or above it if it would run past the bottom of the window. It is a draggable window: drag any empty part of it and it stays where dropped. A click outside it closes it and goes no further, so the terminal keeps its selection. The box takes the keyboard when it opens, and again a moment later, since Herdr hands the keyboard back to the terminal when the ⇧⌘M launcher closes.
 - In the box, Enter saves, Shift+Enter adds a line and Esc cancels. Saving doesn't open the panel.
+- ⌘Enter or Send now delivers that one comment at once, without adding it to the list, and leaves the saved ones. If the agent's prompt holds text, a notice after 4 seconds says it is waiting. If delivery fails, the comment goes into the list and a notice says why.
+- A comment typed in the panel has no quote. It can't be jumped to, clicking it only edits it, and it is sent as plain text without a `> ` line.
 - Comments belong to a terminal. The panel and the count follow the focused one. Comments of terminals that have ended are dropped.
 - Clicking a quote scrolls to the passage and highlights it. Clicking a comment does that and edits it in place: Enter or leaving the field saves, Esc restores. If the text is gone, a notice says so.
 - × deletes. "Comment deleted  Undo" stays until the next action.
@@ -55,11 +59,11 @@ To remove it, take out those two nodes, the key and `mods/comments/`.
 
 ### Modules
 
-- `main.js`: one view with three roles. `props().overlay` set is the box, `role: "toggle"` is the button, otherwise it is the panel. The button is always on screen, so it also watches `on_window_mouse_move` and `on_window_mouse_up` for the drag, resizes its own block to fit the label, and keeps the two panels from being open together.
+- `main.js`: one view with three roles. `props().overlay` set with `props().box` is the box, `props().overlay` alone is the launcher that `mod.open:comments` opens, which reads the selection and asks the button to open the box, `role: "toggle"` is the button, otherwise it is the panel. The button is always on screen, so it also watches `on_window_mouse_move` and `on_window_mouse_up` for the drag, resizes its own block to fit the label, and keeps the two panels from being open together.
 - `text.js`: pure functions that turn selected cells into a quote (joining wrapped lines), find a quote on screen again, and build the message.
 - `jump.js`: finds a passage in the scrollback, or pages up through Claude Code's full-screen view until it appears, then selects it.
 - `panels.js`: finds layout nodes and stores which spaces had the panel open.
-- `herdr` functions: `focused`, `terminals`, `terminalRows`, `panes`, `spaces`, `layout`, `shared`, `setShared`, `settings`, `theme`, `props`, `openOverlay`, `closeOverlay`, `notify`, `exec`, `run`, `checking`. `cx.read_from_clipboard()` from `gpui-kit`. Commands: `terminal.select`, `terminal.clear_selection`, `terminal.send_key`, `layout.show`, `layout.hide`, `layout.resize`.
+- `herdr` functions: `focused`, `terminals`, `terminalRows`, `panes`, `spaces`, `layout`, `shared`, `setShared`, `settings`, `theme`, `props`, `openOverlay`, `closeOverlay`, `notify`, `exec`, `run`, `checking`, `window`. `kind: "window"` overlays and `on_mouse_down_out` for the box. `cx.read_from_clipboard()` from `gpui-kit`, and the global `window.viewport_size()` to place the box. The button opens every box, so it can place it from the last drag it saw: the launcher hands its selection over in the shared key `comments-open`, and Send now hands its comment over in `comments-outbox`. Each copy of a mod with different props gets its own `localStorage`, so it can't carry anything between the roles. Commands: `terminal.select`, `terminal.clear_selection`, `terminal.send_key`, `layout.show`, `layout.hide`, `layout.resize`.
 - Program: `hc send`, with a 120-second limit.
 - Art: `comments.svg`, plus Herdr's own `mods/pane/close.svg`.
 
@@ -82,5 +86,9 @@ To remove it, take out those two nodes, the key and `mods/comments/`.
 - With the file editor open and focused beside Claude Code, ⇧⌘M still opens the box for text selected or dragged over in Claude Code.
 - Saving a comment changes the button to "1 comment".
 - Clicking a quote that has scrolled away in a Claude Code session brings it back, highlighted.
+- The box opens below the selection, and above it when the selection is near the bottom of the window.
+- Dragging the box moves it, and a click outside it closes it.
+- ⌘Enter in the box sends that one comment to the agent and leaves the saved ones in the list.
+- A comment typed in the panel appears in the list without a quote, and Send all delivers it as plain text.
 - Sending two comments gives the agent one message with both, and the list empties.
 - Opening Files closes Comments, and opening Comments closes Files.

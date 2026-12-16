@@ -21,7 +21,9 @@ Or follow [the steps](RECIPE.md#add-to-your-layout) yourself.
 ## Use
 
 - **Shift+drag** over text to comment on it. A plain drag still copies. ⇧⌘M comments on text you've already selected, including a plain drag in Claude Code.
+- The box has **Save** (Enter) and **Send now** (⌘Enter). Send now delivers that one comment at once and leaves the ones you've saved. Drag the box by any empty part to move it out of the way.
 - **Comments**, next to Files and Changes, opens your list. Click the quoted text to jump to it, or your own words to jump and edit.
+- Type a comment with no quote in the field under the list and press Enter to add it. **Send all** delivers the whole list in one message.
 
 ## Good to know
 

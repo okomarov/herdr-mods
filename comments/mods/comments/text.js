@@ -134,7 +134,7 @@ export function locate(rows, comment) {
 
 export function message(comments) {
   return comments
-    .map(c => c.quote.split("\n").map(l => `> ${l}`).join("\n") + "\n" + c.text)
+    .map(c => (c.quote ? c.quote.split("\n").map(l => `> ${l}`).join("\n") + "\n" : "") + c.text)
     .join("\n\n");
 }
 
