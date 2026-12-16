@@ -68,9 +68,23 @@ function newId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 
-function readSelection() {
+function tabTerminals() {
   const f = focused();
-  const sel = f?.selection, terminal = f?.terminal;
+  if (f?.terminal) return [f.terminal];
+  const tab = f?.tab;
+  return tab ? panes().filter(p => p.tab === tab && p.terminal).map(p => p.terminal) : [];
+}
+
+function selected() {
+  const f = focused();
+  if (f?.terminal) return f.selection ? { terminal: f.terminal, sel: f.selection } : null;
+  const here = tabTerminals();
+  const t = terminals().find(t => t.selection && here.includes(t.address));
+  return t ? { terminal: t.address, sel: t.selection } : null;
+}
+
+function readSelection() {
+  const { sel, terminal } = selected() ?? {};
   if (!sel || !terminal) return null;
   const top = Math.min(sel.start.row, sel.end.row), bottom = Math.max(sel.start.row, sel.end.row);
   const from = Math.max(0, top - 3);
@@ -86,16 +100,19 @@ function readSelection() {
 }
 
 function readCopied(cx) {
-  const terminal = focused()?.terminal;
-  const pane = panes().find(p => p.terminal === terminal);
-  if (!terminal || !pane || pane.scroll) return null;
   const copied = cx.read_from_clipboard();
-  const rows = copied && readSome(terminal);
-  const hit = rows && locate(rows, { quote: copied });
-  if (!hit) return null;
-  const { quote, before } = quoteOf(rows, undefined, { start: hit.at, end: hit.to });
-  run("terminal.select", { terminal, at: hit.at, to: hit.to });
-  return { terminal, quote, before, marked: true };
+  if (!copied) return null;
+  for (const terminal of tabTerminals()) {
+    const pane = panes().find(p => p.terminal === terminal);
+    if (!pane || pane.scroll) continue;
+    const rows = readSome(terminal);
+    const hit = rows && locate(rows, { quote: copied });
+    if (!hit) continue;
+    const { quote, before } = quoteOf(rows, undefined, { start: hit.at, end: hit.to });
+    run("terminal.select", { terminal, at: hit.at, to: hit.to });
+    return { terminal, quote, before, marked: true };
+  }
+  return null;
 }
 
 function shownTerminal(previous) {
@@ -122,8 +139,8 @@ function reason(r) {
 }
 
 function selectionKey() {
-  const f = focused(), s = f?.selection;
-  return s ? `${f.terminal}|${s.start.row}:${s.start.col}|${s.end.row}:${s.end.col}` : "";
+  const { terminal, sel: s } = selected() ?? {};
+  return s ? `${terminal}|${s.start.row}:${s.start.col}|${s.end.row}:${s.end.col}` : "";
 }
 
 const stop = (_e, cx) => cx.stop_propagation();

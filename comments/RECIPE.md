@@ -15,7 +15,7 @@ Read first. Comment inline. Send once. Leave comments right where they belong as
 
 ## How it behaves
 
-- Releasing a drag opens the box only if Shift was held and the drag made a new selection. `mod.open:comments` (⇧⌘M) opens it for an existing selection. If Herdr has none and a full-screen program is showing, it looks for the clipboard's text on screen, highlights it while the box is open and comments on that. If the text appears more than once, it takes the last one. With nothing found it shows "Select some text first".
+- Releasing a drag opens the box only if Shift was held and the drag made a new selection. `mod.open:comments` (⇧⌘M) opens it for an existing selection. If Herdr has none and a full-screen program is showing, it looks for the clipboard's text on screen, highlights it while the box is open and comments on that. If the text appears more than once, it takes the last one. With nothing found it shows "Select some text first". When a pane without a terminal has the focus, such as the file editor a clicked link opens, both look in the terminals of the same tab.
 - In the box, Enter saves, Shift+Enter adds a line and Esc cancels. Saving doesn't open the panel.
 - Comments belong to a terminal. The panel and the count follow the focused one. Comments of terminals that have ended are dropped.
 - Clicking a quote scrolls to the passage and highlights it. Clicking a comment does that and edits it in place: Enter or leaving the field saves, Esc restores. If the text is gone, a notice says so.
@@ -79,6 +79,7 @@ To remove it, take out those two nodes, the key and `mods/comments/`.
 - The layout has the same sidebar, tabs and panels as before, plus the button and the hidden panel.
 - Shift+drag opens the box on release. A plain drag doesn't.
 - In Claude Code, a plain drag and then ⇧⌘M opens the box with the same text highlighted.
+- With the file editor open and focused beside Claude Code, ⇧⌘M still opens the box for text selected or dragged over in Claude Code.
 - Saving a comment changes the button to "1 comment".
 - Clicking a quote that has scrolled away in a Claude Code session brings it back, highlighted.
 - Sending two comments gives the agent one message with both, and the list empties.
